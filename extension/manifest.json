@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Claude Chrome Bridge",
+  "version": "0.1.0",
+  "description": "Claude가 이 크롬의 화면/DOM/네트워크를 읽고 직접 컨트롤할 수 있게 하는 브리지",
+  "permissions": [
+    "tabs",
+    "activeTab",
+    "scripting",
+    "debugger",
+    "webNavigation",
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Claude Chrome Bridge (브로커 연결 상태)"
+  }
+}

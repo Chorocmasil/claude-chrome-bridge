@@ -1,0 +1,13 @@
+{
+  "name": "claude-chrome-bridge-broker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local broker bridging Claude (HTTP) and the Chrome extension (WebSocket)",
+  "main": "broker.js",
+  "scripts": {
+    "start": "node broker.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
