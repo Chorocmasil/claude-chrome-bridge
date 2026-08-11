@@ -26,7 +26,7 @@ Claude Code가 **당신이 평소 쓰는 크롬**(로그인 세션 그대로)의
 ### 1) 자동 설치
 
 ```bash
-git clone <이 레포 URL> ~/claude-chrome-bridge
+git clone https://github.com/Chorocmasil/claude-chrome-bridge.git ~/claude-chrome-bridge
 cd ~/claude-chrome-bridge && ./install.sh
 ```
 
