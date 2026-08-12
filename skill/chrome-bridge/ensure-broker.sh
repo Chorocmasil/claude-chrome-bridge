@@ -13,8 +13,10 @@ LOG_FILE="$RUN_DIR/broker.log"
 
 mkdir -p "$RUN_DIR"
 
+HEALTH_HOST="${BRIDGE_HOST:-127.0.0.1}"
+
 health_json() {
-  curl -s --max-time 1 "http://127.0.0.1:${HTTP_PORT}/health" 2>/dev/null
+  curl -s --max-time 1 "http://${HEALTH_HOST}:${HTTP_PORT}/health" 2>/dev/null
 }
 
 report() {

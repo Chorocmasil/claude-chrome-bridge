@@ -93,6 +93,19 @@ $B network '{"urlFilter":"/api/","withBody":true,"durationMs":5000}'  # API 요�
 | 스크린샷이 안 옴 | `tail /tmp/claude-chrome-bridge/broker.log` |
 | 포트 충돌 | `BRIDGE_HTTP_PORT` / `BRIDGE_WS_PORT` env로 재정의 후 재기동 |
 
+## 환경변수
+
+| 변수 | 기본값 | 용도 |
+|---|---|---|
+| `BRIDGE_HTTP_PORT` / `BRIDGE_WS_PORT` | 8765 / 8766 | 포트 변경 |
+| `BRIDGE_HOST` | `127.0.0.1` | **CLI가 접속할** 브로커 주소. 브로커가 다른 호스트에 있을 때만 지정 (예: WSL에서 Windows 브로커) |
+| `BRIDGE_BIND` | `127.0.0.1` | **브로커가 바인딩할** 주소. `0.0.0.0`으로 열면 같은 네트워크의 다른 기기도 접근 가능 — 필요할 때만 |
+| `BRIDGE_OUT_DIR` | `/tmp/claude-chrome-bridge` | 스크린샷·로그 저장 위치 |
+
+### Windows(WSL2)에서 쓰기
+
+WSL 안에서 브로커를 띄우고 Windows 크롬 익스텐션을 붙이는 구성은 **검증되지 않았습니다.** 안 되면 ① Windows 11의 WSL 미러 네트워킹(`.wslconfig`에 `networkingMode=mirrored`)을 켜거나, ② 브로커를 Windows 네이티브 node로 `BRIDGE_BIND=0.0.0.0` 실행하고 WSL 쪽에서 `BRIDGE_HOST=$(ip route show default | awk '{print $3}')`로 접속하세요.
+
 ## 보안 — 꼭 읽으세요
 
 - 익스텐션은 `host_permissions: <all_urls>` + `debugger` 권한을 가집니다. **모든 사이트의 화면/네트워크/입력을 제어**할 수 있으니, 본인이 신뢰하는 로컬 환경에서만 쓰세요.

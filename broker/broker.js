@@ -9,6 +9,8 @@ const { WebSocketServer } = require('ws');
 const HTTP_PORT = Number(process.env.BRIDGE_HTTP_PORT || 8765);
 const WS_PORT = Number(process.env.BRIDGE_WS_PORT || 8766);
 const OUT_DIR = process.env.BRIDGE_OUT_DIR || '/tmp/claude-chrome-bridge';
+// 기본은 127.0.0.1(외부 차단). WSL↔Windows처럼 다른 호스트에서 붙어야 할 때만 0.0.0.0으로 연다.
+const BIND = process.env.BRIDGE_BIND || '127.0.0.1';
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
 let extSocket = null;
@@ -76,8 +78,9 @@ const server = http.createServer((req, res) => {
   res.writeHead(404); res.end('not found');
 });
 
-server.listen(HTTP_PORT, '127.0.0.1', () => {
-  log(`HTTP :${HTTP_PORT}  |  WS :${WS_PORT}  |  out=${OUT_DIR}`);
+server.listen(HTTP_PORT, BIND, () => {
+  log(`HTTP ${BIND}:${HTTP_PORT}  |  WS :${WS_PORT}  |  out=${OUT_DIR}`);
+  if (BIND !== '127.0.0.1') log(`주의: ${BIND} 로 바인딩 — 같은 네트워크의 다른 기기도 접근할 수 있습니다.`);
   log('대기 중… 크롬에서 Claude Chrome Bridge 익스텐션을 로드하세요.');
 });
 

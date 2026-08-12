@@ -12,7 +12,9 @@
 #   bridge.sh network '{"urlFilter":"/api/","withBody":true,"durationMs":5000}'
 set -euo pipefail
 PORT="${BRIDGE_HTTP_PORT:-8765}"
-BASE="http://127.0.0.1:${PORT}"
+# BRIDGE_HOST: 브로커가 다른 호스트에 있을 때만 지정 (예: WSL에서 Windows 브로커 접속).
+HOST="${BRIDGE_HOST:-127.0.0.1}"
+BASE="http://${HOST}:${PORT}"
 ACTION="${1:-}"
 PARAMS="${2:-{}}"
 
