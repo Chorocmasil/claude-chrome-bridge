@@ -1,5 +1,71 @@
 # Claude Chrome Bridge
 
+**English** | [한국어](#한국어)
+
+A bridge that lets Claude Code read and control the Chrome you already use, with your logged-in sessions intact.
+
+Tools like the chrome-devtools MCP start a separate browser instance, so they cannot share your logins. This bridge installs an extension in your everyday Chrome instead, so the agent works on sites where you are already signed in.
+
+```
+[Claude Code] --HTTP :8765--> [broker (node)] --WS :8766--> [Chrome extension, MV3]
+```
+
+- `extension/`: Chrome extension. Takes commands and uses `chrome.tabs`, `scripting` and `debugger` to capture the screen, act on the DOM and record network traffic.
+- `broker/`: local gateway (Node). Relays between Claude (HTTP) and the extension (WebSocket). Screenshots are saved to `/tmp/claude-chrome-bridge/`.
+- `cli/bridge.sh`: one-line helper for sending commands from a terminal or from Claude.
+- `skill/chrome-bridge/`: a Claude Code skill (`/chrome-bridge`) that starts the broker and wraps the commands.
+
+## Quick start
+
+Requirements: Node.js 18 or later, Chrome, and Claude Code if you want the skill.
+
+```bash
+git clone https://github.com/Chorocmasil/claude-chrome-bridge.git ~/claude-chrome-bridge
+cd ~/claude-chrome-bridge && ./install.sh
+```
+
+Then open `chrome://extensions`, turn on Developer mode, choose "Load unpacked", and select `~/claude-chrome-bridge/extension`. The badge shows ON when the broker is connected.
+
+In Claude Code:
+
+```
+/chrome-bridge                # status check (starts the broker)
+/chrome-bridge screenshot     # capture the current tab
+```
+
+From a terminal:
+
+```bash
+B=~/claude-chrome-bridge/cli/bridge.sh
+$B health                                   # broker and extension status
+$B tabs                                     # list open tabs
+$B screenshot                               # capture the current tab to a PNG
+$B navigate '{"url":"https://example.com"}'
+$B getText '{"selector":"main"}'
+$B click   '{"selector":"button.signin"}'
+$B type    '{"selector":"#email","value":"a@b.com"}'
+$B network '{"urlFilter":"/api/","withBody":true,"durationMs":5000}'
+```
+
+## Commands
+
+`health`, `tabs`, `activeTab`, `navigate`, `screenshot`, `getText`, `getHTML`, `query`, `click`, `type`, `scroll`, `eval`, `network`. Parameters are listed in the table in the Korean section below.
+
+## Security
+
+- The extension has `<all_urls>` host permissions and the `debugger` permission, so it can read and control every site in that Chrome profile. Use it only on a machine you trust.
+- The broker binds to `127.0.0.1` by default, so other computers cannot reach it. Other programs on the same computer can still send commands to port 8765, so do not use it on a shared PC.
+- While `debugger` is in use, Chrome shows a "this extension is debugging" banner. That is expected.
+- The agent acts inside your logged-in sessions. Check the scope of what you ask it to do.
+
+## License
+
+MIT
+
+---
+
+## 한국어
+
 Claude Code가 **당신이 평소 쓰는 크롬**(로그인 세션 그대로)의 화면·DOM·네트워크를 읽고 직접 컨트롤할 수 있게 하는 브리지입니다.
 
 `chrome-devtools MCP` 같은 도구는 별도 브라우저 인스턴스를 띄워서 로그인 세션을 공유하지 못합니다. 이 브리지는 **실사용 크롬에 익스텐션을 설치**해, 이미 로그인된 사이트를 그대로 제어합니다.
